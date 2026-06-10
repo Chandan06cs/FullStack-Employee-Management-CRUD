@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Management Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #090d16 0%, #111428 50%, #1d0f2b 100%);
+            --card-bg: rgba(20, 26, 45, 0.45);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --primary-accent: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            --secondary-accent: linear-gradient(135deg, #06b6d4 0%, #3b82f6 100%);
+            --danger-accent: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --input-bg: rgba(10, 14, 26, 0.7);
+            --input-border: rgba(255, 255, 255, 0.1);
+            --glow-indigo: rgba(99, 102, 241, 0.35);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            color: var(--text-main);
+            overflow-x: hidden;
+            position: relative;
+            padding: 3rem 1.5rem;
+        }
+
+        /* Ambient background orbs */
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(120px);
+            z-index: 1;
+            opacity: 0.45;
+            pointer-events: none;
+        }
+
+        .orb-1 { width: 400px; height: 400px; background: #6366f1; top: -100px; left: -100px; }
+        .orb-2 { width: 500px; height: 500px; background: #d946ef; bottom: -150px; right: -150px; }
+        .orb-3 { width: 300px; height: 300px; background: #06b6d4; top: 35%; left: 50%; transform: translate(-50%, -50%); }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 10;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 3rem;
+            animation: fadeInDown 0.6s ease;
+        }
+
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .logo-section h1 {
+            font-size: 2.25rem;
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            background: linear-gradient(135deg, #a5b4fc 0%, #f472b6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .logo-section p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            margin-top: 0.25rem;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.85rem 1.75rem;
+            border-radius: 12px;
+            font-family: inherit;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: none;
+            color: white;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-primary {
+            background: var(--primary-accent);
+            box-shadow: 0 4px 15px var(--glow-indigo);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px var(--glow-indigo);
+            filter: brightness(1.15);
+        }
+
+        .btn-secondary {
+            background: var(--secondary-accent);
+            padding: 0.5rem 1rem;
+            font-size: 0.85rem;
+            border-radius: 8px;
+        }
+
+        .btn-secondary:hover {
+            filter: brightness(1.15);
+            transform: translateY(-1px);
+        }
+
+        .btn-danger {
+            background: var(--danger-accent);
+            padding: 0.5rem 1rem;
+            font-size: 0.85rem;
+            border-radius: 8px;
+        }
+
+        .btn-danger:hover {
+            filter: brightness(1.15);
+            transform: translateY(-1px);
+        }
+
+        /* Glassmorphic Card containing Table */
+        .dashboard-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 24px;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            padding: 2.25rem;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+            animation: fadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Table Styling */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        td {
+            padding: 1.25rem 1.5rem;
+            font-size: 1rem;
+            color: var(--text-main);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr {
+            transition: background 0.3s ease;
+        }
+
+        tr:hover td {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .employee-id {
+            font-family: monospace;
+            background: rgba(255, 255, 255, 0.08);
+            padding: 3px 8px;
+            border-radius: 6px;
+            color: #c084fc;
+            font-size: 0.9rem;
+        }
+
+        .actions-cell {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        /* Glassmorphic Modal */
+        .modal {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(4, 6, 15, 0.6);
+            backdrop-filter: blur(8px);
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s ease;
+        }
+
+        .modal.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .modal-content {
+            background: rgba(24, 30, 50, 0.95);
+            border: 1px solid var(--card-border);
+            border-radius: 24px;
+            width: 100%;
+            max-width: 450px;
+            padding: 2.5rem;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5);
+            transform: scale(0.9);
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .modal.active .modal-content {
+            transform: scale(1);
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            background: var(--input-bg);
+            border: 1px solid var(--input-border);
+            border-radius: 10px;
+            color: white;
+            font-family: inherit;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #818cf8;
+            box-shadow: 0 0 0 3px var(--glow-indigo);
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .btn-cancel {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .btn-cancel:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        /* Toast Notifications */
+        .toast {
+            position: fixed;
+            bottom: 2rem; right: 2rem;
+            background: #10b981;
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(16, 185, 129, 0.3);
+            font-weight: 600;
+            z-index: 1000;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .toast.active {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .toast.error {
+            background: #ef4444;
+            box-shadow: 0 10px 30px rgba(239, 68, 68, 0.3);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Ambient Glow Effects -->
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+
+    <div class="container">
+        <header>
+            <div class="logo-section">
+                <h1>Enterprise Personnel</h1>
+                <p>SQL & JDBC Database Operations Dashboard</p>
+            </div>
+            <button class="btn btn-primary" onclick="openAddModal()">+ Add Employee</button>
+        </header>
+
+        <main class="dashboard-card">
+            <table id="employeeTable">
+                <thead>
+                    <tr>
+                        <th style="width: 10%;">ID</th>
+                        <th style="width: 35%;">Name</th>
+                        <th style="width: 25%;">Department</th>
+                        <th style="width: 15%;">Salary</th>
+                        <th style="width: 15%;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="employeeTableBody">
+                    <!-- Dynamic Rows Insertion -->
+                    <tr>
+                        <td colspan="5" style="text-align: center; color: var(--text-muted);">Loading employees...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </main>
+    </div>
+
+    <!-- Add/Edit Modal -->
+    <div class="modal" id="employeeModal">
+        <div class="modal-content">
+            <div class="modal-title" id="modalTitle">Add Employee</div>
+            <form id="employeeForm" onsubmit="handleFormSubmit(event)">
+                <input type="hidden" id="actionType" value="add">
+                
+                <div class="form-group" id="idGroup">
+                    <label for="id">Employee ID</label>
+                    <input type="number" id="id" class="form-input" placeholder="e.g. 101" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="name">Full Name</label>
+                    <input type="text" id="name" class="form-input" placeholder="e.g. Alice Smith" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="department">Department</label>
+                    <input type="text" id="department" class="form-input" placeholder="e.g. Engineering" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="salary">Salary</label>
+                    <input type="number" step="0.01" id="salary" class="form-input" placeholder="e.g. 85000" required>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-cancel" onclick="closeModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="saveButton">Save Employee</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div class="toast" id="toast">Employee added successfully!</div>
+
+    <script>
+        // Fetch and display employees
+        async function loadEmployees() {
+            try {
+                const response = await fetch('/employees');
+                if (!response.ok) {
+                    throw new Error('Failed to retrieve data');
+                }
+                const employees = await response.json();
+                const tbody = document.getElementById('employeeTableBody');
+                tbody.innerHTML = '';
+
+                if (employees.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: var(--text-muted);">No records found in database. Click "+ Add Employee" to create one.</td></tr>`;
+                    return;
+                }
+
+                employees.forEach(emp => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td><span class="employee-id">${emp.id}</span></td>
+                        <td style="font-weight: 500;">${emp.name}</td>
+                        <td style="color: var(--text-muted);">${emp.department}</td>
+                        <td style="font-weight: 600; color: #10b981;">₹${emp.salary.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                        <td class="actions-cell">
+                            <button class="btn btn-secondary" onclick="openEditModal(${emp.id}, '${emp.name.replace(/'/g, "\\'")}', '${emp.department.replace(/'/g, "\\'")}', ${emp.salary})">Edit</button>
+                            <button class="btn btn-danger" onclick="deleteEmployee(${emp.id})">Delete</button>
+                        </td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            } catch (err) {
+                const tbody = document.getElementById('employeeTableBody');
+                tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: #ef4444;">Error fetching data. Check backend connectivity.</td></tr>`;
+            }
+        }
+
+        // Show toast
+        function showToast(message, isError = false) {
+            const toast = document.getElementById('toast');
+            toast.innerText = message;
+            if (isError) {
+                toast.classList.add('error');
+            } else {
+                toast.classList.remove('error');
+            }
+            toast.classList.add('active');
+            setTimeout(() => {
+                toast.classList.remove('active');
+            }, 3000);
+        }
+
+        // Modal triggers
+        function openAddModal() {
+            document.getElementById('actionType').value = 'add';
+            document.getElementById('modalTitle').innerText = 'Add Employee';
+            document.getElementById('idGroup').style.display = 'block';
+            document.getElementById('id').required = true;
+            document.getElementById('employeeForm').reset();
+            document.getElementById('employeeModal').classList.add('active');
+        }
+
+        function openEditModal(id, name, department, salary) {
+            document.getElementById('actionType').value = 'update';
+            document.getElementById('modalTitle').innerText = 'Update Employee';
+            document.getElementById('idGroup').style.display = 'none'; // Hide ID input during update
+            document.getElementById('id').required = false;
+            
+            document.getElementById('id').value = id;
+            document.getElementById('name').value = name;
+            document.getElementById('department').value = department;
+            document.getElementById('salary').value = salary;
+            
+            document.getElementById('employeeModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('employeeModal').classList.remove('active');
+        }
+
+        // Form submits
+        async function handleFormSubmit(e) {
+            e.preventDefault();
+            const action = document.getElementById('actionType').value;
+            const id = document.getElementById('id').value;
+            const name = document.getElementById('name').value;
+            const department = document.getElementById('department').value;
+            const salary = document.getElementById('salary').value;
+
+            const url = `/employees/${action}`;
+            const params = new URLSearchParams();
+            params.append('id', id);
+            params.append('name', name);
+            params.append('department', department);
+            params.append('salary', salary);
+
+            try {
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: params
+                });
+                const result = await response.json();
+                
+                if (result.success) {
+                    showToast(result.message);
+                    closeModal();
+                    loadEmployees();
+                } else {
+                    showToast(result.error || 'Operation failed', true);
+                }
+            } catch (err) {
+                showToast('Network error occurred', true);
+            }
+        }
+
+        // Delete action
+        async function deleteEmployee(id) {
+            if (!confirm(`Are you sure you want to delete employee with ID ${id}?`)) {
+                return;
+            }
+
+            const params = new URLSearchParams();
+            params.append('id', id);
+
+            try {
+                const response = await fetch('/employees/delete', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: params
+                });
+                const result = await response.json();
+                if (result.success) {
+                    showToast(result.message);
+                    loadEmployees();
+                } else {
+                    showToast(result.error || 'Failed to delete employee', true);
+                }
+            } catch (err) {
+                showToast('Network error occurred', true);
+            }
+        }
+
+        // Initial load
+        window.onload = loadEmployees;
+    </script>
+</body>
+</html>

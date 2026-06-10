@@ -1,0 +1,16 @@
+# Compiled Java classes
+*.class
+
+# Embedded portable database binaries and data
+mariadb-10.5.22-winx64/
+data/
+mariadb.zip
+
+# IDE specific files
+.idea/
+*.iml
+.vscode/
+.settings/
+.project/
+.classpath/
+bin/
